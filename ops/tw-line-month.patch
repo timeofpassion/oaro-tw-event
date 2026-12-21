@@ -1,0 +1,16 @@
+--- a/messengers.js
++++ b/messengers.js
+@@ -10,3 +10,12 @@
+ var token = ((UTM.get("utm_content") || "").split("_")[0] || "W").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24) || "W";
+-var AD_CODE = PAGE === "tw" ? "TW-202612-" + token : token + (AD_REGION ? "-" + AD_REGION : "");
++// 상담 페이지 진입일을 한국 월마감과 맞춘다. 기존 콘텐츠 코드는 유지한다.
++function twConsultCode(at, content, source) {
++  var kst = new Date(at.getTime() + 9 * 60 * 60 * 1000);
++  var month = kst.toISOString().slice(0, 7).replace("-", "");
++  var origin = {instagram:"IG", ig:"IG", facebook:"FB", fb:"FB", youtube:"YT", yt:"YT", line:"LINE"};
++  var key = (source || "").toLowerCase();
++  var fallback = Object.prototype.hasOwnProperty.call(origin, key) ? origin[key] : "W";
++  return "TW-" + month + "-" + (content || fallback);
++}
++var AD_CODE = PAGE === "tw" ? twConsultCode(new Date(), UTM.get("utm_content") ? token : "", UTM.get("utm_source")) : token + (AD_REGION ? "-" + AD_REGION : "");
+ var MSG = PAGE === "en" ? "Hi, I'd like to ask about a consultation (code: " + AD_CODE + ")" : PAGE === "tw" ? "您好，我想諮詢 OARO 清涼里店（代碼：" + AD_CODE + "）" : "您好，我想咨询限时活动（代码：" + AD_CODE + "）";

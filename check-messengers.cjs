@@ -1,5 +1,6 @@
 // 실행: $env:NODE_PATH='V:/claude-workspace/hp/sm-plastic-surgery-jp/node_modules'; node check-messengers.cjs
 const { chromium } = require('playwright');
+const twCode = 'TW-' + new Date(Date.now()+9*3600000).toISOString().slice(0,7).replace('-','') + '-B';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -56,7 +57,7 @@ async function instrument(context) {
         const selector='title,meta,link[rel=canonical],script[type="application/ld+json"],h1,h2:not(#line-fallback-title),h3,.items,.price,.tbl-scroll,.special,.notes,.steps li,.doc,.dev,.gal,details,.info,footer,.hero>img,.hero-in>p,.hero-meta,.hstats';
         return JSON.stringify([...old.querySelectorAll(selector)].map(e=>e.outerHTML))===JSON.stringify([...current.querySelectorAll(selector)].map(e=>e.outerHTML));
       },original),`${lang}: protected content changed`);
-      const code=lang==='tw'?'TW-202611-B':'B-MY';
+      const code=lang==='tw'?twCode:'B-MY';
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${lang}/${width}: overflow`);
       for (const selector of ['.hero .btns','.steps-cta','.messenger-footer',mobile?'.bar':'.fab']) {
         assert.deepEqual(await p.locator(selector+' [data-ch]').evaluateAll(as=>as.map(a=>a.dataset.ch)),lang==='tw' && selector==='.hero .btns' ? ['line','line'] : channels[lang]);
@@ -141,7 +142,7 @@ async function instrument(context) {
       const p=await ctx.newPage();
       for(const campaign of ['cn_test_my','cn_test_sg','cn_test','']) {
         await p.goto(`${base}/${pages[lang]}/?utm_campaign=${campaign}&utm_content=B_x&utm_term=feed`,{waitUntil:'domcontentloaded'});
-        const expected=lang==='tw'?'TW-202611-B':campaign==='cn_test_my'?'B-MY':campaign==='cn_test_sg'?'B-SG':campaign==='cn_test'?'B-CN':'B';
+        const expected=lang==='tw'?twCode:campaign==='cn_test_my'?'B-MY':campaign==='cn_test_sg'?'B-SG':campaign==='cn_test'?'B-CN':'B';
         await p.locator('.hero [data-ch="wechat"]').click();
         await p.waitForURL(`**/${lang}/wechat/**`);
         assert.equal(new URL(p.url()).searchParams.get('code'),expected);
